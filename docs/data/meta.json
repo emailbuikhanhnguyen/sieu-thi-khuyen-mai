@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-07T10:41:23+07:00",
+ "updated_at": "2026-12-07T10:48:36+07:00",
  "center": {
   "name": "Phú Khương, Bến Tre (nay là P. Phú Khương, Vĩnh Long)",
   "lat": 10.258472,
@@ -29,22 +29,22 @@
   },
   "winmart": {
    "ok": true,
-   "at": "2026-12-07T10:32:34+07:00",
+   "at": "2026-12-07T10:43:44+07:00",
    "count": 253
   },
   "osm": {
    "ok": true,
-   "at": "2026-12-07T10:41:23+07:00",
+   "at": "2026-12-07T10:48:36+07:00",
    "count": 9
   },
   "coop": {
-   "ok": false,
-   "error": "400 Client Error: Bad Request for url: https://discovery.tekoapis.com/api/v2/search-skus-v2",
-   "failed_at": "2026-12-07T10:33:54+07:00"
+   "ok": true,
+   "at": "2026-12-07T10:44:59+07:00",
+   "count": 5492
   },
   "go": {
    "ok": true,
-   "at": "2026-12-07T10:40:13+07:00",
+   "at": "2026-12-07T10:46:05+07:00",
    "count": 3
   }
  }
