@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-07T10:09:47+07:00",
+ "updated_at": "2026-12-07T10:18:13+07:00",
  "center": {
   "name": "Phú Khương, Bến Tre (nay là P. Phú Khương, Vĩnh Long)",
   "lat": 10.258472,
@@ -28,13 +28,13 @@
   },
   "winmart": {
    "ok": true,
-   "at": "2026-12-07T10:09:44+07:00",
+   "at": "2026-12-07T10:15:33+07:00",
    "count": 253
   },
   "osm": {
-   "ok": false,
-   "error": "Tất cả Overpass endpoint đều lỗi: overpass-api.de: 406 Client Error: Not Acceptable for url: https://overpass-api.de/api/interprete | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | maps.mail.ru: 504 Server Error: Gateway Time-out for url: https://maps.mail.ru/osm/tools/overp",
-   "failed_at": "2026-12-07T10:09:47+07:00"
+   "ok": true,
+   "at": "2026-12-07T10:18:13+07:00",
+   "count": 2
   }
  }
 }
