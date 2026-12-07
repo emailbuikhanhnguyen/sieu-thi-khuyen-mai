@@ -1,6 +1,5 @@
 {
- "updated_at": "2026-12-07T09:12:58+07:00",
- "sample": true,
+ "updated_at": "2026-12-07T10:07:13+07:00",
  "center": {
   "name": "Phú Khương, Bến Tre (nay là P. Phú Khương, Vĩnh Long)",
   "lat": 10.258472,
@@ -16,5 +15,26 @@
   "store_id": "4602",
   "note": "BHX báo cửa hàng 4602 có 1396 sản phẩm khuyến mãi"
  },
- "sources": {}
+ "sources": {
+  "bhx_stores": {
+   "ok": false,
+   "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "failed_at": "2026-12-07T10:04:46+07:00"
+  },
+  "bhx": {
+   "ok": false,
+   "error": "Page.wait_for_selector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator(\"div.box_product\") to be visible\n",
+   "failed_at": "2026-12-07T10:05:49+07:00"
+  },
+  "winmart": {
+   "ok": true,
+   "at": "2026-12-07T10:07:10+07:00",
+   "count": 253
+  },
+  "osm": {
+   "ok": false,
+   "error": "Tất cả Overpass endpoint đều lỗi: 504 Server Error: Gateway Time-out for url: https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+   "failed_at": "2026-12-07T10:07:13+07:00"
+  }
+ }
 }
