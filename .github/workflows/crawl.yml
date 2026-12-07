@@ -30,6 +30,14 @@ jobs:
           pip install -r crawler/requirements.txt
           python -m playwright install --with-deps chromium
 
+      - name: Kiểm tra kết nối (chẩn đoán)
+        continue-on-error: true
+        run: |
+          curl -s https://ipinfo.io/json | grep -E '"(ip|country|org)"' || true
+          for u in https://www.bachhoaxanh.com/ "https://api.bachhoaxanh.com/gw/Location/V2/GetStoresByLocation?provinceId=1030&wardId=0&pageSize=1&pageIndex=0" https://api-crownx.winmart.vn/mt/api/web/v1/category; do
+            echo "$u -> $(curl -s -o /dev/null -m 20 -A 'Mozilla/5.0' -w '%{http_code}' "$u")"
+          done
+
       - name: Chạy crawler
         run: python crawler/run_all.py
 

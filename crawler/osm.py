@@ -13,7 +13,7 @@ def fetch_stores(cfg: dict) -> list[dict]:
     q = f"""[out:json][timeout:60];
 nwr(around:{radius_m},{c['lat']},{c['lng']})[name~"{o['name_regex']}",i];
 out center tags;"""
-    last_err = None
+    errors = []
     for ep in o["endpoints"]:
         try:
             r = requests.post(ep, data={"data": q}, headers={"User-Agent": UA}, timeout=90)
@@ -21,10 +21,10 @@ out center tags;"""
             els = r.json().get("elements", [])
             break
         except Exception as e:
-            last_err = e
+            errors.append(f"{ep.split('/')[2]}: {str(e)[:80]}")
             print(f"  [osm] {ep} lỗi: {e}")
     else:
-        raise RuntimeError(f"Tất cả Overpass endpoint đều lỗi: {last_err}")
+        raise RuntimeError("Tất cả Overpass endpoint đều lỗi: " + " | ".join(errors))
 
     out = []
     for e in els:

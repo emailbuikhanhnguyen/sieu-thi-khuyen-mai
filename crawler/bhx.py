@@ -115,8 +115,16 @@ def fetch_promotions(cfg: dict) -> list[dict]:
             viewport={"width": 1280, "height": 900},
         )
         page = ctx.new_page()
-        page.goto(WEB + "/khuyen-mai", wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_selector("div.box_product", timeout=60000)
+        resp = page.goto(WEB + "/khuyen-mai", wait_until="domcontentloaded", timeout=60000)
+        try:
+            page.wait_for_selector("div.box_product", timeout=60000)
+        except Exception:
+            # Ghi lại trang nhận được để biết bị chặn hay đổi giao diện
+            body = page.evaluate("document.body ? document.body.innerText.slice(0, 300) : ''")
+            raise RuntimeError(
+                f"Không thấy sản phẩm. HTTP {resp.status if resp else '?'}, "
+                f"title={page.title()!r}, body={body!r}"
+            )
 
         last, stable = 0, 0
         for _ in range(rounds):
