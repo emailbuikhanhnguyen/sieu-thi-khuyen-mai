@@ -1,0 +1,20 @@
+{
+ "updated_at": "2026-12-07T09:12:58+07:00",
+ "sample": true,
+ "center": {
+  "name": "Phú Khương, Bến Tre (nay là P. Phú Khương, Vĩnh Long)",
+  "lat": 10.258472,
+  "lng": 106.383667
+ },
+ "radius_km": 15,
+ "winmart_store": {
+  "store_code": "1704",
+  "store_name": "WM VCP TGG Mỹ Tho",
+  "note": "Bến Tre chưa có cửa hàng WinMart bán online; dùng giá của WinMart Mỹ Tho (gần nhất có bán online)"
+ },
+ "bhx_categories": {
+  "store_id": "4602",
+  "note": "BHX báo cửa hàng 4602 có 1396 sản phẩm khuyến mãi"
+ },
+ "sources": {}
+}

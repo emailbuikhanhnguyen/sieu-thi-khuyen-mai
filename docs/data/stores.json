@@ -1,0 +1,110 @@
+[
+ {
+  "chain": "bhx",
+  "id": "4602",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX Thửa đất số 16, Tờ bản đồ số 4, đường Nguyễn Thị Định, Khu phố 4, Phường Phú Tân, Tỉnh Vĩnh Long",
+  "lat": 10.258425,
+  "lng": 106.383457,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 0.02,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "6244",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX 35B Đoàn Hoàng Minh, Phường Phú Khương, Tỉnh Vĩnh Long",
+  "lat": 10.252644,
+  "lng": 106.370496,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 1.58,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "15657",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX Thửa đất số 362, Tờ bản đồ số 55, Phường Phú Khương, Tỉnh Vĩnh Long",
+  "lat": 10.2446216,
+  "lng": 106.3793327,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 1.61,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "50113",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX Thửa đất số 36 và 254, tờ bản đồ số 59, Khu phố Tân Thành, Phường Phú Tân, Tỉnh Vĩnh Long",
+  "lat": 10.2528228,
+  "lng": 106.370082,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 1.61,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "10520",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX Thửa đất số 1126, 861, 1127, 1128, tờ bản đồ số 3, ấp 2, Phường An Hội, Tỉnh Vĩnh Long",
+  "lat": 10.23935,
+  "lng": 106.37611,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 2.28,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "7842",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX 349D Khu phố 3, Phường Phú Khương, Tỉnh Vĩnh Long",
+  "lat": 10.23629,
+  "lng": 106.383086,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 2.47,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "4368",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX Thửa đất số 51 và 89, Tờ bản đồ số 5, Đường ĐT884, Phường Phú Tân, Tỉnh Vĩnh Long",
+  "lat": 10.259045,
+  "lng": 106.36104,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 2.48,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "bhx",
+  "id": "4250",
+  "name": "Bách Hóa Xanh",
+  "address": "BHX Thửa đất số 213, Tờ bản đồ số 5, đường Đoàn Hoàng Minh, Phường Phú Khương, Tỉnh Vĩnh Long",
+  "lat": 10.237365,
+  "lng": 106.36904,
+  "hours": "5 giờ 30 phút - 21 giờ 30 phút (kể cả CN và ngày lễ)",
+  "km": 2.84,
+  "online": true,
+  "source": "bachhoaxanh.com"
+ },
+ {
+  "chain": "winmart",
+  "id": "1704",
+  "name": "WM VCP TGG Mỹ Tho",
+  "address": null,
+  "lat": 10.357623,
+  "lng": 106.36372,
+  "km": 11.24,
+  "online": true,
+  "source": "winmart.vn",
+  "note": "Bến Tre chưa có cửa hàng WinMart bán online; dùng giá của WinMart Mỹ Tho (gần nhất có bán online)"
+ }
+]

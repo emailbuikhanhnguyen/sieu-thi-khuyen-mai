@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khuyến mãi siêu thị gần tôi</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1c2230; --muted: #6b7385; --line: #e4e7ee;
+    --bhx: #008848; --wm: #d81f26; --accent: #0b63ce;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+           display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .meta { color: var(--muted); font-size: 12px; }
+  main { display: grid; grid-template-columns: minmax(320px, 40%) 1fr; height: calc(100vh - 54px); }
+  #map { height: 100%; }
+  #side { overflow: auto; padding: 12px 14px 40px; border-right: 1px solid var(--line); }
+  .controls { display: grid; gap: 8px; position: sticky; top: -12px; background: var(--bg);
+              padding: 12px 0 8px; z-index: 5; }
+  input[type=search] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+                       font-size: 15px; background: var(--card); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 11px;
+          cursor: pointer; font-size: 13px; user-select: none; }
+  .chip.on { color: #fff; border-color: transparent; }
+  .chip.on[data-chain=bhx] { background: var(--bhx); }
+  .chip.on[data-chain=winmart] { background: var(--wm); }
+  select, button { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px;
+                   background: var(--card); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  h2 { font-size: 14px; margin: 16px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .stores { display: grid; gap: 6px; }
+  .store { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+           display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .store small { color: var(--muted); display: block; }
+  .store .km { margin-left: auto; font-weight: 600; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .p { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+       display: flex; flex-direction: column; position: relative; text-decoration: none; color: inherit; }
+  .p img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+  .p .b { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .p .n { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .p .u { color: var(--muted); font-size: 12px; }
+  .p .s { font-weight: 700; font-size: 15px; }
+  .p .o { color: var(--muted); text-decoration: line-through; font-size: 12px; margin-left: 4px; font-weight: 400; }
+  .p .note { color: #c45a00; font-size: 11px; }
+  .p .tag { position: absolute; top: 6px; left: 6px; color: #fff; font-size: 11px; font-weight: 700;
+            border-radius: 4px; padding: 1px 5px; }
+  .p .pct { position: absolute; top: 6px; right: 6px; background: #ffe600; font-size: 12px; font-weight: 700;
+            border-radius: 4px; padding: 1px 5px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .warn { background: #fff7e0; border: 1px solid #f3dc9a; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+  .more { margin: 12px auto; display: block; }
+  .tabs { display: none; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    #map { height: 45vh; position: sticky; top: 0; z-index: 1; }
+    #side { border: 0; }
+    main { display: flex; flex-direction: column-reverse; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛒 Khuyến mãi siêu thị gần tôi</h1>
+  <span class="meta" id="updated">Đang tải…</span>
+</header>
+<main>
+  <section id="side">
+    <div class="controls">
+      <input type="search" id="q" placeholder="Tìm sản phẩm: sữa TH, dầu ăn, gạo ST25…" autocomplete="off">
+      <div class="row">
+        <span class="chip on" data-chain="bhx">Bách Hóa Xanh</span>
+        <span class="chip on" data-chain="winmart">WinMart</span>
+        <select id="sort">
+          <option value="pct">Giảm nhiều nhất</option>
+          <option value="save">Tiết kiệm nhiều tiền nhất</option>
+          <option value="price">Giá thấp nhất</option>
+          <option value="name">Tên A→Z</option>
+        </select>
+        <select id="minpct">
+          <option value="0">Mọi mức giảm</option>
+          <option value="10">≥ 10%</option>
+          <option value="20">≥ 20%</option>
+          <option value="30">≥ 30%</option>
+          <option value="50">≥ 50%</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="primary" id="locate">📍 Dùng vị trí của tôi</button>
+        <label class="muted">Bán kính
+          <select id="radius"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>30</option></select> km
+        </label>
+      </div>
+    </div>
+
+    <h2>Cửa hàng gần đây</h2>
+    <div class="stores" id="stores"></div>
+
+    <h2 id="ptitle">Sản phẩm khuyến mãi</h2>
+    <div id="notes"></div>
+    <div class="grid" id="products"></div>
+    <button class="more" id="more" hidden>Xem thêm</button>
+  </section>
+  <div id="map"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CHAIN = {
+  bhx: { name: 'Bách Hóa Xanh', color: '#008848' },
+  winmart: { name: 'WinMart', color: '#d81f26' },
+};
+const PAGE = 60;
+const state = { stores: [], promos: [], meta: {}, center: null, chains: new Set(['bhx', 'winmart']), shown: PAGE };
+
+const $ = s => document.querySelector(s);
+const fmt = n => n == null ? '' : n.toLocaleString('vi-VN') + 'đ';
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function km(a, b) {
+  const R = 6371, t = x => x * Math.PI / 180;
+  const dLat = t(b.lat - a.lat), dLng = t(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// ---- Bản đồ
+const map = L.map('map', { zoomControl: true });
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap',
+}).addTo(map);
+const storeLayer = L.layerGroup().addTo(map);
+let meMarker, radiusCircle;
+
+function drawMap() {
+  for (const s of state.stores) s.dist = km(state.center, s);
+  if (!map._loaded) map.setView([state.center.lat, state.center.lng], 14);
+  storeLayer.clearLayers();
+  const r = +$('#radius').value;
+  if (meMarker) meMarker.remove();
+  if (radiusCircle) radiusCircle.remove();
+  meMarker = L.circleMarker([state.center.lat, state.center.lng], { radius: 8, color: '#0b63ce', fillOpacity: 1 })
+    .bindTooltip('Vị trí của bạn').addTo(map);
+  radiusCircle = L.circle([state.center.lat, state.center.lng], { radius: r * 1000, color: '#0b63ce', weight: 1, fillOpacity: .04 }).addTo(map);
+  for (const s of state.stores) {
+    if (!state.chains.has(s.chain)) continue;
+    const c = CHAIN[s.chain]?.color || '#555';
+    L.circleMarker([s.lat, s.lng], { radius: s.online ? 7 : 5, color: c, fillColor: c, fillOpacity: s.online ? .9 : .5 })
+      .bindPopup(storePopup(s)).addTo(storeLayer);
+  }
+  map.fitBounds(radiusCircle.getBounds(), { padding: [10, 10] });
+}
+
+function storePopup(s) {
+  const dir = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+  return `<b>${esc(s.name || CHAIN[s.chain].name)}</b><br>${esc(s.address || '')}`
+    + (s.hours ? `<br><small>${esc(s.hours)}</small>` : '')
+    + `<br><small>${s.dist.toFixed(1)} km · nguồn: ${esc(s.source)}</small>`
+    + (s.note ? `<br><small>${esc(s.note)}</small>` : '')
+    + `<br><a href="${dir}" target="_blank" rel="noopener">Chỉ đường Google Maps</a>`;
+}
+
+// ---- Danh sách cửa hàng
+function renderStores() {
+  const r = +$('#radius').value;
+  for (const s of state.stores) s.dist = km(state.center, s);
+  const near = state.stores.filter(s => state.chains.has(s.chain) && (s.dist <= r || s.source === 'winmart.vn'))
+    .sort((a, b) => a.dist - b.dist).slice(0, 6);
+  $('#stores').innerHTML = near.length ? near.map((s, i) => `
+    <div class="store" data-i="${state.stores.indexOf(s)}">
+      <span class="dot" style="background:${CHAIN[s.chain]?.color}"></span>
+      <div><b>${esc(s.name || CHAIN[s.chain].name)}</b>${s.online ? '' : ' <span class="muted">(chỉ vị trí)</span>'}
+        <small>${esc(s.address || s.note || '')}</small></div>
+      <span class="km">${s.dist.toFixed(1)} km</span>
+    </div>`).join('') : '<div class="muted">Không có cửa hàng nào trong bán kính này.</div>';
+  document.querySelectorAll('.store').forEach(el => el.onclick = () => {
+    const s = state.stores[+el.dataset.i];
+    map.setView([s.lat, s.lng], 16);
+    L.popup().setLatLng([s.lat, s.lng]).setContent(storePopup(s)).openOn(map);
+  });
+}
+
+// ---- Danh sách sản phẩm
+function filtered() {
+  const words = norm($('#q').value).split(/\s+/).filter(Boolean);
+  const min = +$('#minpct').value;
+  let list = state.promos.filter(p => state.chains.has(p.chain) && (p.pct || 0) >= min);
+  if (words.length) list = list.filter(p => { const h = p._h; return words.every(w => h.includes(w)); });
+  const sort = $('#sort').value;
+  const by = {
+    pct: (a, b) => (b.pct || 0) - (a.pct || 0),
+    save: (a, b) => ((b.price || 0) - (b.sale || 0)) - ((a.price || 0) - (a.sale || 0)),
+    price: (a, b) => (a.sale || 0) - (b.sale || 0),
+    name: (a, b) => a.name.localeCompare(b.name, 'vi'),
+  }[sort];
+  return list.sort(by);
+}
+
+function renderProducts(reset = true) {
+  if (reset) state.shown = PAGE;
+  const list = filtered();
+  $('#ptitle').textContent = `Sản phẩm khuyến mãi (${list.length})`;
+  $('#products').innerHTML = list.slice(0, state.shown).map(p => `
+    <a class="p" href="${esc(p.url || '#')}" target="_blank" rel="noopener" title="${esc(p.scope || '')}">
+      <span class="tag" style="background:${CHAIN[p.chain].color}">${p.chain === 'bhx' ? 'BHX' : 'WinMart'}</span>
+      ${p.pct ? `<span class="pct">-${p.pct}%</span>` : ''}
+      <img loading="lazy" src="${esc(p.img || '')}" alt="" onerror="this.style.visibility='hidden'">
+      <div class="b">
+        <div class="n">${esc(p.name)}</div>
+        <div class="u">${esc(p.unit || '')}</div>
+        <div class="s">${fmt(p.sale)}${p.price && p.price > p.sale ? `<span class="o">${fmt(p.price)}</span>` : ''}</div>
+        ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      </div>
+    </a>`).join('') || '<div class="muted">Không tìm thấy sản phẩm phù hợp.</div>';
+  $('#more').hidden = list.length <= state.shown;
+}
+
+function renderNotes() {
+  const m = state.meta, notes = [];
+  if (state.chains.has('winmart') && m.winmart_store)
+    notes.push(`<b>WinMart:</b> ${esc(m.winmart_store.note || 'giá online tại ' + m.winmart_store.store_name)}.`);
+  if (state.chains.has('bhx'))
+    notes.push('<b>Bách Hóa Xanh:</b> giá lấy từ trang khuyến mãi trên web khi chưa chọn cửa hàng nên có thể chênh nhẹ so với cửa hàng tại Bến Tre.');
+  const failed = Object.entries(m.sources || {}).filter(([, v]) => !v.ok).map(([k]) => k);
+  if (failed.length) notes.push(`⚠️ Lần cập nhật gần nhất bị lỗi ở: ${failed.join(', ')} (đang hiện dữ liệu cũ).`);
+  $('#notes').innerHTML = notes.length ? `<div class="warn">${notes.join('<br>')}</div><div style="height:8px"></div>` : '';
+}
+
+function renderAll() { drawMap(); renderStores(); renderNotes(); renderProducts(); }
+
+// ---- Sự kiện
+let t;
+$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(renderProducts, 150); });
+$('#sort').onchange = () => renderProducts();
+$('#minpct').onchange = () => renderProducts();
+$('#radius').onchange = () => { drawMap(); renderStores(); };
+$('#more').onclick = () => { state.shown += PAGE; renderProducts(false); };
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  const k = c.dataset.chain;
+  state.chains.has(k) ? state.chains.delete(k) : state.chains.add(k);
+  c.classList.toggle('on', state.chains.has(k));
+  renderAll();
+});
+$('#locate').onclick = () => {
+  if (!navigator.geolocation) return alert('Trình duyệt không hỗ trợ định vị.');
+  $('#locate').textContent = '📍 Đang định vị…';
+  navigator.geolocation.getCurrentPosition(
+    pos => { state.center = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+             $('#locate').textContent = '📍 Dùng vị trí của tôi'; drawMap(); renderStores(); },
+    err => { $('#locate').textContent = '📍 Dùng vị trí của tôi'; alert('Không lấy được vị trí: ' + err.message); },
+    { enableHighAccuracy: true, timeout: 10000 });
+};
+map.on('click', e => { state.center = { lat: e.latlng.lat, lng: e.latlng.lng }; drawMap(); renderStores(); });
+
+// ---- Tải dữ liệu
+(async () => {
+  const get = f => fetch(`data/${f}?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [stores, promos, meta] = await Promise.all([get('stores.json'), get('promotions.json'), get('meta.json')]);
+  state.stores = stores || [];
+  state.promos = (promos || []).map(p => ({ ...p, _h: norm(p.name + ' ' + (p.unit || '') + ' ' + (p.category || '')) }));
+  state.meta = meta || {};
+  state.center = state.meta.center || { lat: 10.258472, lng: 106.383667 };
+  const up = state.meta.updated_at ? new Date(state.meta.updated_at).toLocaleString('vi-VN') : 'chưa có';
+  $('#updated').textContent = (state.meta.sample ? 'DỮ LIỆU MẪU (chưa chạy crawler) · ' : '')
+    + `Cập nhật: ${up} · ${state.promos.length} sản phẩm · bấm lên bản đồ để đổi vị trí`;
+  renderAll();
+})();
+</script>
+</body>
+</html>

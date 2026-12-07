@@ -1,0 +1,75 @@
+# 🛒 Khuyến mãi siêu thị gần tôi
+
+Gom sản phẩm đang khuyến mãi của **Bách Hóa Xanh** và **WinMart** (trước đây là VinMart), rồi hiện các cửa hàng gần một tọa độ trên bản đồ. Toàn bộ chạy miễn phí trên GitHub:
+
+- **GitHub Actions** chạy crawler mỗi sáng (05:37 giờ VN) và commit dữ liệu mới vào `docs/data/`.
+- **GitHub Pages** phục vụ trang `docs/index.html`. Trang dùng bản đồ Leaflet + OpenStreetMap nên không cần Google API key.
+
+Tọa độ mặc định: **10°15'30.5"N 106°23'01.2"E** (Phú Khương, Bến Tre, nay thuộc tỉnh Vĩnh Long). Đổi trong `config.json`.
+
+## Nguồn dữ liệu
+
+| Chuỗi | Cửa hàng | Khuyến mãi | Ghi chú |
+|---|---|---|---|
+| Bách Hóa Xanh | API công khai `GetStoresByLocation` (có lat/lng), lọc theo bán kính | Playwright mở `bachhoaxanh.com/khuyen-mai`, cuộn trang rồi đọc thẻ sản phẩm | Khi chưa đăng nhập, web hiển thị giá theo khu vực mặc định (TP.HCM), nên có thể chênh nhẹ so với Bến Tre |
+| WinMart | Cửa hàng bán online gần nhất (Mỹ Tho, mã 1704) và WinMart+ lấy từ OpenStreetMap | API danh mục và sản phẩm của winmart.vn theo `storeCode`, lấy những món có `salePrice < price` | Bến Tre chưa có cửa hàng WinMart bán online. Khuyến mãi kiểu "Mua 2 tặng 1" chưa được lấy |
+
+Các cửa hàng OSM không có trên bản đồ thì tự thêm vào `stores_manual.json`:
+
+```json
+[{ "chain": "winmart", "name": "WinMart+ Nguyễn Thị Định", "address": "...", "lat": 10.25, "lng": 106.38 }]
+```
+
+## Cài đặt (một lần)
+
+1. Tạo repo mới trên GitHub và đẩy toàn bộ thư mục này lên.
+2. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, thư mục `/docs`.
+3. **Settings → Actions → General → Workflow permissions**: chọn *Read and write permissions* để bot commit được dữ liệu.
+4. Vào tab **Actions → Cập nhật khuyến mãi → Run workflow** để chạy lần đầu (mất khoảng 3–6 phút).
+5. Mở `https://<tên-github>.github.io/<tên-repo>/`.
+
+## Chạy trên máy
+
+```bash
+pip install -r crawler/requirements.txt
+python -m playwright install chromium
+python crawler/run_all.py           # tất cả
+python crawler/run_all.py winmart   # chỉ 1 nguồn: bhx | winmart | osm
+python -m http.server -d docs 8000  # mở http://localhost:8000
+```
+
+## Cấu trúc
+
+```
+config.json              tọa độ, bán kính, mã tỉnh BHX, mã cửa hàng WinMart
+stores_manual.json       cửa hàng tự nhập tay
+crawler/
+  common.py              hàm dùng chung (khoảng cách, session lịch sự, ghi JSON)
+  bhx.py                 Bách Hóa Xanh
+  winmart.py             WinMart
+  osm.py                 OpenStreetMap Overpass + cửa hàng nhập tay
+  run_all.py             chạy tất cả; nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó
+docs/
+  index.html             trang bản đồ + tìm kiếm
+  data/                  stores.json, promotions.json, meta.json
+.github/workflows/crawl.yml
+```
+
+## Khi crawler hỏng
+
+Web siêu thị đổi giao diện hoặc API là crawler sẽ hỏng. Khi đó:
+
+- Actions báo fail và GitHub gửi email cho bạn.
+- `docs/data/meta.json` → `sources` ghi rõ nguồn nào lỗi; trang web hiện cảnh báo nhưng vẫn giữ dữ liệu cũ.
+- Bách Hóa Xanh: nếu đổi giao diện thì sửa `EXTRACT_JS` trong `bhx.py` (đang đọc `div.box_product`, `.product_price`, thuộc tính `data-view-item`).
+
+## Lưu ý sử dụng
+
+Dự án dùng cho mục đích cá nhân, phi thương mại. Crawler có nghỉ giữa các request và chỉ chạy 1 lần/ngày. Giá và khuyến mãi lấy từ website công khai của từng chuỗi, có thể khác giá tại quầy; hãy kiểm tra lại trên app hoặc web chính thức trước khi mua. Nếu muốn dùng cho mục đích thương mại, hãy xin phép các chuỗi siêu thị.
+
+## Hướng mở rộng
+
+- Chọn đúng cửa hàng BHX ở Bến Tre (cần tìm cách đặt vị trí mà không đăng nhập).
+- So giá cùng một sản phẩm giữa các chuỗi bằng mã vạch (WinMart có sẵn `barcode`).
+- Lưu lịch sử giá và báo qua Telegram/Zalo khi món yêu thích giảm giá.
+- Thêm Co.opmart, Lotte, GO!.

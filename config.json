@@ -1,0 +1,32 @@
+{
+  "center": {
+    "name": "Phú Khương, Bến Tre (nay là P. Phú Khương, Vĩnh Long)",
+    "lat": 10.258472,
+    "lng": 106.383667
+  },
+  "radius_km": 15,
+  "bhx": {
+    "enabled": true,
+    "province_id": 1030,
+    "province_name": "Tỉnh Vĩnh Long (gồm Bến Tre cũ)",
+    "max_scroll_rounds": 40
+  },
+  "winmart": {
+    "enabled": true,
+    "store_code": "1704",
+    "store_group_code": "1999",
+    "store_name": "WM VCP TGG Mỹ Tho",
+    "store_lat": 10.357623,
+    "store_lng": 106.36372,
+    "note": "Bến Tre chưa có cửa hàng WinMart bán online; dùng giá của WinMart Mỹ Tho (gần nhất có bán online)"
+  },
+  "osm": {
+    "enabled": true,
+    "name_regex": "WinMart|VinMart|WIN ",
+    "endpoints": [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.private.coffee/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    ]
+  }
+}
