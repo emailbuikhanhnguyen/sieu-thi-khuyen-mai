@@ -63,7 +63,8 @@ class PoliteSession(requests.Session):
 def write_json(name: str, data) -> Path:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     path = DATA_DIR / name
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Ghi gọn (không thụt lề) để file nhẹ, trang web tải nhanh
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return path
 
 

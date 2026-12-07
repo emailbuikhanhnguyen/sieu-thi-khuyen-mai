@@ -12,7 +12,21 @@ import coop
 import go
 import osm
 import winmart
-from common import load_config, now_iso, read_json, write_json
+from common import haversine_km, load_config, now_iso, read_json, write_json
+
+
+SOURCE_RANK = {"bachhoaxanh.com": 0, "winmart.vn": 0, "nhập tay": 1, "OpenStreetMap": 2}
+
+
+def dedupe_stores(stores: list[dict], within_km: float = 0.25) -> list[dict]:
+    """Gộp các điểm cùng chuỗi cách nhau < within_km; ưu tiên nguồn chính thức > nhập tay > OSM."""
+    kept: list[dict] = []
+    for st in sorted(stores, key=lambda x: (SOURCE_RANK.get(x.get("source"), 3), x["km"])):
+        if any(k["chain"] == st["chain"] and
+               haversine_km(k["lat"], k["lng"], st["lat"], st["lng"]) < within_km for k in kept):
+            continue
+        kept.append(st)
+    return sorted(kept, key=lambda x: x["km"])
 
 
 def main(only: set[str]):
@@ -97,7 +111,7 @@ def main(only: set[str]):
         if p["chain"] not in promos:
             promos.setdefault(f"_old_{p['chain']}", []).append(p)
 
-    all_stores = sorted((s for v in stores.values() for s in v), key=lambda s: s["km"])
+    all_stores = dedupe_stores([s for v in stores.values() for s in v])
     all_promos = sorted((p for v in promos.values() for p in v),
                         key=lambda p: -(p.get("pct") or 0))
 

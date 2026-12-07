@@ -26,7 +26,7 @@ def fetch_stores(cfg: dict) -> list[dict]:
     c, o = cfg["center"], cfg["osm"]
     radius_m = int(cfg["radius_km"] * 1000)
     q = f"""[out:json][timeout:60];
-nwr(around:{radius_m},{c['lat']},{c['lng']})[name~"{o['name_regex']}",i];
+nwr(around:{radius_m},{c['lat']},{c['lng']})[shop][name~"{o['name_regex']}",i];
 out center tags;"""
     errors = []
     for ep in o["endpoints"]:
