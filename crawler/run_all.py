@@ -99,8 +99,9 @@ def main(only: set[str]):
         "sources": sources,
     })
     print(f"Xong: {len(all_stores)} cửa hàng, {len(all_promos)} sản phẩm khuyến mãi")
-    # Lỗi tất cả nguồn khuyến mãi => báo fail để GitHub gửi email
-    if not promos.get("bhx") and not promos.get("winmart") and not only:
+    # Mọi nguồn khuyến mãi được chạy đều lỗi => báo fail để GitHub gửi email
+    ran = [k for k in ("bhx", "winmart") if not only or k in only]
+    if ran and all(not promos.get(k) for k in ran):
         sys.exit(1)
 
 

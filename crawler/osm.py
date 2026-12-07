@@ -4,7 +4,10 @@ import json
 
 import requests
 
-from common import ROOT, UA, haversine_km
+from common import ROOT, haversine_km
+
+# Overpass yêu cầu User-Agent thật, ghi rõ ứng dụng (UA giả trình duyệt bị trả 406)
+OSM_UA = "sieu-thi-khuyen-mai/1.0 (+https://github.com/emailbuikhanhnguyen/sieu-thi-khuyen-mai)"
 
 
 def fetch_stores(cfg: dict) -> list[dict]:
@@ -16,7 +19,7 @@ out center tags;"""
     errors = []
     for ep in o["endpoints"]:
         try:
-            r = requests.post(ep, data={"data": q}, headers={"User-Agent": UA}, timeout=90)
+            r = requests.post(ep, data={"data": q}, headers={"User-Agent": OSM_UA, "Accept": "application/json"}, timeout=90)
             r.raise_for_status()
             els = r.json().get("elements", [])
             break

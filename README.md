@@ -24,9 +24,24 @@ Các cửa hàng OSM không có trên bản đồ thì tự thêm vào `stores_m
 
 1. Tạo repo mới trên GitHub và đẩy toàn bộ thư mục này lên.
 2. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, thư mục `/docs`.
-3. **Settings → Actions → General → Workflow permissions**: chọn *Read and write permissions* để bot commit được dữ liệu.
+3. (Không bắt buộc) workflow đã tự khai báo quyền `contents: write`.
 4. Vào tab **Actions → Cập nhật khuyến mãi → Run workflow** để chạy lần đầu (mất khoảng 3–6 phút).
 5. Mở `https://<tên-github>.github.io/<tên-repo>/`.
+
+## Chạy Bách Hóa Xanh trên máy ở Việt Nam (self-hosted runner)
+
+API của Bách Hóa Xanh cắt kết nối từ IP nước ngoài, nên máy chủ GitHub (đặt ở Mỹ) không lấy được dữ liệu. Job `bhx` vì vậy chạy trên một máy Windows ở Việt Nam:
+
+1. Cài **Python 3.12** (tick *Add python.exe to PATH*) và **Git for Windows**.
+2. Vào repo → **Settings → Actions → Runners → New self-hosted runner → Windows**, rồi chạy lần lượt các lệnh GitHub đưa trong PowerShell (ví dụ trong `C:\actions-runner`).
+   - Khi `config.cmd` hỏi *labels*, nhập: `vn`
+   - Khi hỏi *run as service*, chọn `Y` để runner tự chạy nền mỗi khi bật máy.
+3. Vào **Settings → Secrets and variables → Actions → Variables → New repository variable**: tên `BHX_RUNNER`, giá trị `true`.
+4. Vào **Actions → Cập nhật khuyến mãi → Run workflow** để chạy thử.
+
+Nếu đến 05:37 mà máy đang tắt, job sẽ chờ trong hàng đợi (tối đa 24 giờ) và tự chạy khi máy bật lên.
+
+> ⚠️ Repo này để public. **Đừng thêm trigger `pull_request`** vào workflow: nếu có, người lạ có thể gửi PR để chạy code trên máy của bạn. Workflow hiện chỉ chạy theo lịch hoặc khi bạn tự bấm.
 
 ## Chạy trên máy
 
