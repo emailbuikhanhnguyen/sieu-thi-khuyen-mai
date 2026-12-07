@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-07T10:18:13+07:00",
+ "updated_at": "2026-12-07T10:41:23+07:00",
  "center": {
   "name": "Phú Khương, Bến Tre (nay là P. Phú Khương, Vĩnh Long)",
   "lat": 10.258472,
@@ -11,6 +11,7 @@
   "store_name": "WM VCP TGG Mỹ Tho",
   "note": "Bến Tre chưa có cửa hàng WinMart bán online; dùng giá của WinMart Mỹ Tho (gần nhất có bán online)"
  },
+ "coop_note": "Chọn Co.opmart Bến Tre trên web cần đăng nhập nên đang dùng giá Co.op Online mặc định",
  "bhx_categories": {
   "store_id": "4602",
   "note": "BHX báo cửa hàng 4602 có 1396 sản phẩm khuyến mãi"
@@ -28,13 +29,23 @@
   },
   "winmart": {
    "ok": true,
-   "at": "2026-12-07T10:15:33+07:00",
+   "at": "2026-12-07T10:32:34+07:00",
    "count": 253
   },
   "osm": {
    "ok": true,
-   "at": "2026-12-07T10:18:13+07:00",
-   "count": 2
+   "at": "2026-12-07T10:41:23+07:00",
+   "count": 9
+  },
+  "coop": {
+   "ok": false,
+   "error": "400 Client Error: Bad Request for url: https://discovery.tekoapis.com/api/v2/search-skus-v2",
+   "failed_at": "2026-12-07T10:33:54+07:00"
+  },
+  "go": {
+   "ok": true,
+   "at": "2026-12-07T10:40:13+07:00",
+   "count": 3
   }
  }
 }

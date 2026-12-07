@@ -59,6 +59,50 @@
   "source": "bachhoaxanh.com"
  },
  {
+  "id": "manual-0",
+  "online": false,
+  "source": "nhập tay",
+  "chain": "coop",
+  "name": "Co.opmart Bến Tre",
+  "address": "Co.opmart Bến Tre (vị trí theo Google Maps)",
+  "lat": 10.2422183,
+  "lng": 106.3767344,
+  "km": 1.96
+ },
+ {
+  "chain": "coop",
+  "id": "osm-way-1390962349",
+  "name": "Co.opMart Bến Tre",
+  "address": "26A Trần Quốc Tuấn",
+  "lat": 10.2421681,
+  "lng": 106.3767279,
+  "km": 1.97,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
+  "chain": "coop",
+  "id": "osm-node-5773156613",
+  "name": "CoopMart",
+  "address": null,
+  "lat": 10.241796,
+  "lng": 106.3766561,
+  "km": 2.01,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
+  "chain": "coop",
+  "id": "osm-node-2392344506",
+  "name": "Giữ Xe CoopMart",
+  "address": null,
+  "lat": 10.241235,
+  "lng": 106.3771859,
+  "km": 2.04,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
   "chain": "bhx",
   "id": "10520",
   "name": "Bách Hóa Xanh",
@@ -95,6 +139,39 @@
   "source": "bachhoaxanh.com"
  },
  {
+  "chain": "go",
+  "id": "osm-way-966636732",
+  "name": "Siêu thị GO! Big C. Bến Tre",
+  "address": null,
+  "lat": 10.2541146,
+  "lng": 106.3602202,
+  "km": 2.61,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
+  "chain": "go",
+  "id": "osm-node-8943097790",
+  "name": "GO! Bến Tre",
+  "address": null,
+  "lat": 10.2540346,
+  "lng": 106.3601815,
+  "km": 2.62,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
+  "id": "manual-1",
+  "online": false,
+  "source": "nhập tay",
+  "chain": "go",
+  "name": "GO! Bến Tre",
+  "address": "Tầng trệt TTTM GO! Bến Tre, đường Võ Nguyên Giáp (QL60), Sơn Đông, Bến Tre",
+  "lat": 10.2538647,
+  "lng": 106.3593786,
+  "km": 2.71
+ },
+ {
   "chain": "bhx",
   "id": "4250",
   "name": "Bách Hóa Xanh",
@@ -117,5 +194,38 @@
   "online": true,
   "source": "winmart.vn",
   "note": "Bến Tre chưa có cửa hàng WinMart bán online; dùng giá của WinMart Mỹ Tho (gần nhất có bán online)"
+ },
+ {
+  "chain": "go",
+  "id": "osm-node-6874124456",
+  "name": "The Pizza Company Big C GO! Mỹ Tho",
+  "address": "545 Lê Văn Phẩm",
+  "lat": 10.358752,
+  "lng": 106.3412602,
+  "km": 12.08,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
+  "chain": "go",
+  "id": "osm-node-6874124455",
+  "name": "Lotteria Big C GO! Mỹ Tho",
+  "address": "545 Lê Văn Phẩm",
+  "lat": 10.358812,
+  "lng": 106.3407856,
+  "km": 12.1,
+  "online": false,
+  "source": "OpenStreetMap"
+ },
+ {
+  "chain": "go",
+  "id": "osm-way-733984774",
+  "name": "Big C",
+  "address": "545 Lê Văn Phẩm",
+  "lat": 10.3589876,
+  "lng": 106.3411706,
+  "km": 12.11,
+  "online": false,
+  "source": "OpenStreetMap"
  }
 ]
