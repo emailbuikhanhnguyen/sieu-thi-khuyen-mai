@@ -70,12 +70,46 @@
   .muted { color: var(--muted); font-size: 12px; }
   .warn { background: #fff7e0; border: 1px solid #f3dc9a; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
   .more { margin: 12px auto; display: block; }
+  details.warn summary { cursor: pointer; font-weight: 600; }
+  details.warn[open] summary { margin-bottom: 4px; }
   .tabs { display: none; }
+
+  /* ---------- Điện thoại: 3 tab ở cuối màn hình ---------- */
   @media (max-width: 760px) {
-    main { grid-template-columns: 1fr; height: auto; }
-    #map { height: 45vh; position: sticky; top: 0; z-index: 1; }
-    #side { border: 0; }
-    main { display: flex; flex-direction: column-reverse; }
+    body { font-size: 15px; }
+    header { padding: 8px 12px; gap: 2px; flex-direction: column; align-items: flex-start; }
+    header h1 { font-size: 16px; }
+    header .meta { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    main { display: block; height: auto; }
+    #side { overflow: visible; padding: 0 10px 84px; border: 0; }
+    .controls { top: 0; padding: 8px 0; gap: 6px; }
+    input[type=search] { padding: 10px 12px; font-size: 16px; } /* 16px để iPhone không tự zoom */
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -10px; padding: 0 10px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; padding: 6px 12px; font-size: 14px; }
+    .filters select { flex: 1; min-width: 0; padding: 7px 8px; }
+    h2 { margin: 12px 0 6px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .p img { aspect-ratio: 4 / 3; padding: 6px 6px 0; }
+    .p .n { font-size: 14px; line-height: 1.3; }
+    .p .s { font-size: 17px; }
+    .cat { width: 120px; }
+    .cat img { height: 150px; }
+    .store { padding: 10px 12px; }
+    #map { display: none; }
+    #storesec { display: none; }
+    body.tab-stores #storesec { display: block; }
+    body.tab-stores .promo-only, body.tab-map .promo-only { display: none !important; }
+    body.tab-map #side { display: none; }
+    /* Leaflet tự gắn position:relative inline lúc khởi tạo => cần !important */
+    body.tab-map #map { display: block; position: fixed !important; left: 0; right: 0; top: var(--hdr, 56px);
+                        bottom: calc(60px + env(safe-area-inset-bottom)); height: auto; z-index: 1; }
+    .tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; background: var(--card);
+            border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .tabs button { flex: 1; border: 0; border-radius: 0; background: none; padding: 8px 0 10px; font-size: 12px;
+                   color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .tabs button span { font-size: 20px; line-height: 1; }
+    .tabs button.on { color: var(--accent); font-weight: 700; }
   }
 </style>
 </head>
@@ -87,12 +121,14 @@
 <main>
   <section id="side">
     <div class="controls">
-      <input type="search" id="q" placeholder="Tìm sản phẩm: sữa TH, dầu ăn, gạo ST25…" autocomplete="off">
-      <div class="row">
+      <input class="promo-only" type="search" id="q" placeholder="Tìm sản phẩm: sữa TH, dầu ăn, gạo ST25…" autocomplete="off">
+      <div class="row chips">
         <span class="chip on" data-chain="bhx">Bách Hóa Xanh</span>
         <span class="chip on" data-chain="winmart">WinMart</span>
         <span class="chip on" data-chain="coop">Co.opmart</span>
         <span class="chip on" data-chain="go">GO!</span>
+      </div>
+      <div class="row filters promo-only">
         <select id="sort">
           <option value="pct">Giảm nhiều nhất</option>
           <option value="save">Tiết kiệm nhiều tiền nhất</option>
@@ -107,17 +143,20 @@
           <option value="50">≥ 50%</option>
         </select>
       </div>
-      <div class="row">
+    </div>
+
+    <section id="storesec">
+      <h2>Cửa hàng gần đây</h2>
+      <div class="row" style="margin-bottom:8px">
         <button class="primary" id="locate">📍 Dùng vị trí của tôi</button>
         <label class="muted">Bán kính
           <select id="radius"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>30</option></select> km
         </label>
       </div>
-    </div>
+      <div class="stores" id="stores"></div>
+    </section>
 
-    <h2>Cửa hàng gần đây</h2>
-    <div class="stores" id="stores"></div>
-
+    <div class="promo-only">
     <div id="catwrap" hidden>
       <h2>Catalogue GO! Bến Tre</h2>
       <div class="cats" id="cats"></div>
@@ -128,9 +167,15 @@
     <div id="notes"></div>
     <div class="grid" id="products"></div>
     <button class="more" id="more" hidden>Xem thêm</button>
+    </div>
   </section>
   <div id="map"></div>
 </main>
+<nav class="tabs">
+  <button data-tab="promo" class="on"><span>🏷️</span>Khuyến mãi</button>
+  <button data-tab="stores"><span>🏪</span>Cửa hàng</button>
+  <button data-tab="map"><span>🗺️</span>Bản đồ</button>
+</nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -179,6 +224,7 @@ function drawMap() {
     L.circleMarker([s.lat, s.lng], { radius: s.online ? 7 : 5, color: c, fillColor: c, fillOpacity: s.online ? .9 : .5 })
       .bindPopup(storePopup(s)).addTo(storeLayer);
   }
+  map.invalidateSize();
   map.fitBounds(radiusCircle.getBounds(), { padding: [10, 10] });
 }
 
@@ -209,6 +255,8 @@ function renderStores() {
     </div>`).join('') : '<div class="muted">Không có cửa hàng nào trong bán kính này.</div>';
   document.querySelectorAll('.store').forEach(el => el.onclick = () => {
     const s = state.stores[+el.dataset.i];
+    if (isMobile()) { setTab('map'); setTimeout(() => { map.setView([s.lat, s.lng], 16);
+      L.popup().setLatLng([s.lat, s.lng]).setContent(storePopup(s)).openOn(map); }, 120); return; }
     map.setView([s.lat, s.lng], 16);
     L.popup().setLatLng([s.lat, s.lng]).setContent(storePopup(s)).openOn(map);
   });
@@ -259,7 +307,9 @@ function renderNotes() {
     notes.push('<b>Bách Hóa Xanh:</b> giá lấy từ trang khuyến mãi trên web khi chưa chọn cửa hàng nên có thể chênh nhẹ so với cửa hàng tại Bến Tre.');
   const failed = Object.entries(m.sources || {}).filter(([, v]) => !v.ok).map(([k]) => k);
   if (failed.length) notes.push(`⚠️ Lần cập nhật gần nhất bị lỗi ở: ${failed.join(', ')} (đang hiện dữ liệu cũ).`);
-  $('#notes').innerHTML = notes.length ? `<div class="warn">${notes.join('<br>')}</div><div style="height:8px"></div>` : '';
+  $('#notes').innerHTML = notes.length
+    ? `<details class="warn"><summary>ℹ️ Nguồn giá và lưu ý (${notes.length})</summary>${notes.join('<br>')}</details><div style="height:8px"></div>`
+    : '';
 }
 
 function renderCatalogues() {
@@ -293,6 +343,24 @@ function snippet(text, words) {
 }
 
 function renderAll() { drawMap(); renderStores(); renderNotes(); renderCatalogues(); renderProducts(); }
+
+// ---- Tab (điện thoại)
+const isMobile = () => matchMedia('(max-width: 760px)').matches;
+function fitMap() {
+  map.invalidateSize();
+  if (radiusCircle) map.fitBounds(radiusCircle.getBounds(), { padding: [10, 10] });
+}
+function setTab(tab) {
+  document.body.classList.remove('tab-promo', 'tab-stores', 'tab-map');
+  document.body.classList.add('tab-' + tab);
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px');
+  if (tab === 'map') setTimeout(fitMap, 50);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+setTab('promo');
+window.addEventListener('resize', () => map.invalidateSize());
 
 // ---- Sự kiện
 let t;
