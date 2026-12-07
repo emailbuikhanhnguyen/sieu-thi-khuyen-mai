@@ -1,6 +1,7 @@
 """Tìm cửa hàng thực tế (kể cả WinMart+ không bán online) quanh tọa độ bằng OpenStreetMap Overpass.
 Dữ liệu OSM do cộng đồng đóng góp nên có thể thiếu; muốn bổ sung thì thêm vào stores_manual.json."""
 import json
+import re
 
 import requests
 
@@ -8,6 +9,17 @@ from common import ROOT, haversine_km
 
 # Overpass yêu cầu User-Agent thật, ghi rõ ứng dụng (UA giả trình duyệt bị trả 406)
 OSM_UA = "sieu-thi-khuyen-mai/1.0 (+https://github.com/emailbuikhanhnguyen/sieu-thi-khuyen-mai)"
+
+
+def chain_of(name: str) -> str | None:
+    n = (name or "").lower()
+    if "winmart" in n or "vinmart" in n:
+        return "winmart"
+    if re.search(r"co\.?op", n):
+        return "coop"
+    if "go!" in n or "big c" in n:
+        return "go"
+    return None
 
 
 def fetch_stores(cfg: dict) -> list[dict]:
@@ -36,9 +48,12 @@ out center tags;"""
         if lat is None:
             continue
         t = e.get("tags", {})
+        chain = chain_of(t.get("name"))
+        if not chain:
+            continue
         addr = " ".join(x for x in [t.get("addr:housenumber"), t.get("addr:street")] if x) or None
         out.append({
-            "chain": "winmart", "id": f"osm-{e['type']}-{e['id']}", "name": t.get("name"),
+            "chain": chain, "id": f"osm-{e['type']}-{e['id']}", "name": t.get("name"),
             "address": addr, "lat": lat, "lng": lng,
             "km": round(haversine_km(c["lat"], c["lng"], lat, lng), 2),
             "online": False, "source": "OpenStreetMap",

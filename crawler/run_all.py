@@ -2,12 +2,14 @@
 
 Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó, để trang web không bị trống.
 Chạy:  python crawler/run_all.py            (tất cả)
-       python crawler/run_all.py winmart    (chỉ một nguồn: bhx | winmart | osm)
+       python crawler/run_all.py winmart    (chỉ một số nguồn: bhx | winmart | coop | go | osm)
 """
 import sys
 import traceback
 
 import bhx
+import coop
+import go
 import osm
 import winmart
 from common import load_config, now_iso, read_json, write_json
@@ -60,6 +62,17 @@ def main(only: set[str]):
         if pr is not None:
             promos["winmart"] = pr
 
+    if cfg.get("coop", {}).get("enabled"):
+        pr = run("coop", lambda: coop.fetch_promotions(cfg))
+        if pr is not None:
+            promos["coop"] = pr
+
+    catalogues = read_json("catalogues.json", []) or []
+    if cfg.get("go", {}).get("enabled"):
+        cl = run("go", lambda: go.fetch_catalogues(cfg))
+        if cl is not None:
+            catalogues = cl
+
     if cfg["osm"]["enabled"]:
         st = run("osm", lambda: osm.fetch_stores(cfg))
         if st is not None:
@@ -90,17 +103,19 @@ def main(only: set[str]):
 
     write_json("stores.json", all_stores)
     write_json("promotions.json", all_promos)
+    write_json("catalogues.json", catalogues)
     write_json("meta.json", {
         "updated_at": now_iso(),
         "center": cfg["center"],
         "radius_km": cfg["radius_km"],
         "winmart_store": {k: cfg["winmart"][k] for k in ("store_code", "store_name", "note")},
+        "coop_note": cfg.get("coop", {}).get("note"),
         "bhx_categories": extra,
         "sources": sources,
     })
     print(f"Xong: {len(all_stores)} cửa hàng, {len(all_promos)} sản phẩm khuyến mãi")
     # Mọi nguồn khuyến mãi được chạy đều lỗi => báo fail để GitHub gửi email
-    ran = [k for k in ("bhx", "winmart") if not only or k in only]
+    ran = [k for k in ("bhx", "winmart", "coop") if not only or k in only]
     if ran and all(not promos.get(k) for k in ran):
         sys.exit(1)
 

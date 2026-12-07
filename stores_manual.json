@@ -1,1 +1,16 @@
-[]
+[
+ {
+  "chain": "coop",
+  "name": "Co.opmart Bến Tre",
+  "address": "Co.opmart Bến Tre (vị trí theo Google Maps)",
+  "lat": 10.2422183,
+  "lng": 106.3767344
+ },
+ {
+  "chain": "go",
+  "name": "GO! Bến Tre",
+  "address": "Tầng trệt TTTM GO! Bến Tre, đường Võ Nguyên Giáp (QL60), Sơn Đông, Bến Tre",
+  "lat": 10.2538647,
+  "lng": 106.3593786
+ }
+]

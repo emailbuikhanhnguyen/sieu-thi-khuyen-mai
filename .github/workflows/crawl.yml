@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # WinMart + OpenStreetMap: chạy trên máy chủ GitHub (IP Mỹ vẫn truy cập được)
+  # WinMart, Co.opmart, GO!, OpenStreetMap: chạy trên máy chủ GitHub
   cloud:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -27,10 +27,12 @@ jobs:
           python-version: "3.12"
 
       - name: Cài thư viện
-        run: pip install requests
+        run: |
+          pip install -r crawler/requirements.txt
+          python -m playwright install --with-deps chromium
 
-      - name: Chạy crawler WinMart + OSM
-        run: python crawler/run_all.py winmart osm
+      - name: Chạy crawler WinMart + Co.op + GO! + OSM
+        run: python crawler/run_all.py winmart coop go osm
 
       - name: Commit dữ liệu mới
         run: |
@@ -38,7 +40,7 @@ jobs:
           git config user.email "41898733+github-actions[bot]@users.noreply.github.com"
           git add docs/data
           git diff --cached --quiet && exit 0
-          git commit -m "data: WinMart/OSM $(TZ=Asia/Ho_Chi_Minh date +'%Y-%m-%d %H:%M')"
+          git commit -m "data: WinMart/Co.op/GO!/OSM $(TZ=Asia/Ho_Chi_Minh date +'%Y-%m-%d %H:%M')"
           git pull --rebase origin main
           git push
 

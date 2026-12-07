@@ -22,11 +22,22 @@
   },
   "osm": {
     "enabled": true,
-    "name_regex": "WinMart|VinMart",
+    "name_regex": "WinMart|VinMart|Co\\.?op|GO!|Big C",
     "endpoints": [
       "https://overpass-api.de/api/interpreter",
       "https://overpass.private.coffee/api/interpreter",
       "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
     ]
+  },
+  "coop": {
+    "enabled": true,
+    "terminal_id": 26607,
+    "note": "Chọn Co.opmart Bến Tre trên web cần đăng nhập nên đang dùng giá Co.op Online mặc định"
+  },
+  "go": {
+    "enabled": true,
+    "store_id": 42,
+    "store_name": "GO! BẾN TRE",
+    "extract_pdf_text": true
   }
 }

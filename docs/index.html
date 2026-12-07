@@ -30,6 +30,18 @@
   .chip.on { color: #fff; border-color: transparent; }
   .chip.on[data-chain=bhx] { background: var(--bhx); }
   .chip.on[data-chain=winmart] { background: var(--wm); }
+  .chip.on[data-chain=coop] { background: #1d4ea0; }
+  .chip.on[data-chain=go] { background: #f07c00; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .cat { flex: none; width: 140px; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+         overflow: hidden; text-decoration: none; color: inherit; font-size: 12px; }
+  .cat img { width: 100%; height: 170px; object-fit: cover; display: block; background: #eee; }
+  .cat div { padding: 6px 8px; }
+  .hits { display: grid; gap: 6px; margin-top: 8px; }
+  .hit { display: flex; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+         padding: 6px; text-decoration: none; color: inherit; font-size: 12px; align-items: center; }
+  .hit img { width: 56px; height: 72px; object-fit: cover; flex: none; background: #eee; }
+  mark { background: #ffe600; }
   select, button { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px;
                    background: var(--card); cursor: pointer; }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -78,6 +90,8 @@
       <div class="row">
         <span class="chip on" data-chain="bhx">Bách Hóa Xanh</span>
         <span class="chip on" data-chain="winmart">WinMart</span>
+        <span class="chip on" data-chain="coop">Co.opmart</span>
+        <span class="chip on" data-chain="go">GO!</span>
         <select id="sort">
           <option value="pct">Giảm nhiều nhất</option>
           <option value="save">Tiết kiệm nhiều tiền nhất</option>
@@ -103,6 +117,12 @@
     <h2>Cửa hàng gần đây</h2>
     <div class="stores" id="stores"></div>
 
+    <div id="catwrap" hidden>
+      <h2>Catalogue GO! Bến Tre</h2>
+      <div class="cats" id="cats"></div>
+      <div class="hits" id="hits"></div>
+    </div>
+
     <h2 id="ptitle">Sản phẩm khuyến mãi</h2>
     <div id="notes"></div>
     <div class="grid" id="products"></div>
@@ -115,10 +135,13 @@
 <script>
 const CHAIN = {
   bhx: { name: 'Bách Hóa Xanh', color: '#008848' },
-  winmart: { name: 'WinMart', color: '#d81f26' },
+  winmart: { name: 'WinMart', color: '#d81f26', short: 'WinMart' },
+  coop: { name: 'Co.opmart', color: '#1d4ea0', short: 'Co.op' },
+  go: { name: 'GO!', color: '#f07c00', short: 'GO!' },
 };
+CHAIN.bhx.short = 'BHX';
 const PAGE = 60;
-const state = { stores: [], promos: [], meta: {}, center: null, chains: new Set(['bhx', 'winmart']), shown: PAGE };
+const state = { stores: [], promos: [], catalogues: [], meta: {}, center: null, chains: new Set(Object.keys(CHAIN)), shown: PAGE };
 
 const $ = s => document.querySelector(s);
 const fmt = n => n == null ? '' : n.toLocaleString('vi-VN') + 'đ';
@@ -171,8 +194,11 @@ function storePopup(s) {
 function renderStores() {
   const r = +$('#radius').value;
   for (const s of state.stores) s.dist = km(state.center, s);
+  // Tối đa 2 cửa hàng gần nhất của mỗi chuỗi, rồi xếp theo khoảng cách
+  const perChain = {};
   const near = state.stores.filter(s => state.chains.has(s.chain) && (s.dist <= r || s.source === 'winmart.vn'))
-    .sort((a, b) => a.dist - b.dist).slice(0, 6);
+    .sort((a, b) => a.dist - b.dist)
+    .filter(s => (perChain[s.chain] = (perChain[s.chain] || 0) + 1) <= 2);
   $('#stores').innerHTML = near.length ? near.map((s, i) => `
     <div class="store" data-i="${state.stores.indexOf(s)}">
       <span class="dot" style="background:${CHAIN[s.chain]?.color}"></span>
@@ -209,7 +235,7 @@ function renderProducts(reset = true) {
   $('#ptitle').textContent = `Sản phẩm khuyến mãi (${list.length})`;
   $('#products').innerHTML = list.slice(0, state.shown).map(p => `
     <a class="p" href="${esc(p.url || '#')}" target="_blank" rel="noopener" title="${esc(p.scope || '')}">
-      <span class="tag" style="background:${CHAIN[p.chain].color}">${p.chain === 'bhx' ? 'BHX' : 'WinMart'}</span>
+      <span class="tag" style="background:${CHAIN[p.chain].color}">${CHAIN[p.chain].short}</span>
       ${p.pct ? `<span class="pct">-${p.pct}%</span>` : ''}
       <img loading="lazy" src="${esc(p.img || '')}" alt="" onerror="this.style.visibility='hidden'">
       <div class="b">
@@ -226,6 +252,8 @@ function renderNotes() {
   const m = state.meta, notes = [];
   if (state.chains.has('winmart') && m.winmart_store)
     notes.push(`<b>WinMart:</b> ${esc(m.winmart_store.note || 'giá online tại ' + m.winmart_store.store_name)}.`);
+  if (state.chains.has('coop') && m.coop_note)
+    notes.push(`<b>Co.opmart:</b> ${esc(m.coop_note)}.`);
   if (state.chains.has('bhx'))
     notes.push('<b>Bách Hóa Xanh:</b> giá lấy từ trang khuyến mãi trên web khi chưa chọn cửa hàng nên có thể chênh nhẹ so với cửa hàng tại Bến Tre.');
   const failed = Object.entries(m.sources || {}).filter(([, v]) => !v.ok).map(([k]) => k);
@@ -233,11 +261,41 @@ function renderNotes() {
   $('#notes').innerHTML = notes.length ? `<div class="warn">${notes.join('<br>')}</div><div style="height:8px"></div>` : '';
 }
 
-function renderAll() { drawMap(); renderStores(); renderNotes(); renderProducts(); }
+function renderCatalogues() {
+  const show = state.chains.has('go') && state.catalogues.length;
+  $('#catwrap').hidden = !show;
+  if (!show) return;
+  $('#cats').innerHTML = state.catalogues.map(c => `
+    <a class="cat" href="${esc(c.url)}" target="_blank" rel="noopener">
+      <img loading="lazy" src="${esc(c.cover || c.pages?.[0]?.img || '')}" alt="">
+      <div><b>${esc(c.title)}</b><br><span class="muted">${esc(c.from || '')} → ${esc(c.to || '')}</span>
+      ${c.pdf ? `<br><span class="muted">có PDF</span>` : ''}</div>
+    </a>`).join('');
+  const words = norm($('#q').value).split(/\s+/).filter(w => w.length > 1);
+  let hits = [];
+  if (words.length) for (const c of state.catalogues) for (const pg of c.pages || []) {
+    if (pg._h && words.every(w => pg._h.includes(w))) hits.push({ c, pg });
+  }
+  $('#hits').innerHTML = !words.length ? '' : hits.length
+    ? `<div class="muted">Tìm thấy trong ${hits.length} trang catalogue GO!:</div>` + hits.slice(0, 12).map(({ c, pg }) => `
+      <a class="hit" href="${esc(pg.img || c.url)}" target="_blank" rel="noopener">
+        ${pg.img ? `<img loading="lazy" src="${esc(pg.img)}" alt="">` : ''}
+        <div><b>${esc(c.title)}</b> · trang ${pg.n}<br><span class="muted">${snippet(pg.text, words)}</span></div>
+      </a>`).join('')
+    : (state.catalogues.some(c => c.has_text) ? '<div class="muted">Không thấy trong catalogue GO!.</div>'
+       : '<div class="muted">Catalogue GO! là ảnh nên chưa tìm theo chữ được — bấm vào để xem.</div>');
+}
+function snippet(text, words) {
+  const n = norm(text), i = n.indexOf(words[0]);
+  const st = Math.max(0, i - 40), raw = (text || '').slice(st, st + 140);
+  return (st ? '…' : '') + esc(raw) + '…';
+}
+
+function renderAll() { drawMap(); renderStores(); renderNotes(); renderCatalogues(); renderProducts(); }
 
 // ---- Sự kiện
 let t;
-$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(renderProducts, 150); });
+$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { renderProducts(); renderCatalogues(); }, 150); });
 $('#sort').onchange = () => renderProducts();
 $('#minpct').onchange = () => renderProducts();
 $('#radius').onchange = () => { drawMap(); renderStores(); };
@@ -262,14 +320,16 @@ map.on('click', e => { state.center = { lat: e.latlng.lat, lng: e.latlng.lng }; 
 // ---- Tải dữ liệu
 (async () => {
   const get = f => fetch(`data/${f}?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
-  const [stores, promos, meta] = await Promise.all([get('stores.json'), get('promotions.json'), get('meta.json')]);
+  const [stores, promos, meta, cats] = await Promise.all([get('stores.json'), get('promotions.json'), get('meta.json'), get('catalogues.json')]);
+  state.catalogues = (cats || []).map(c => ({ ...c, pages: (c.pages || []).map(p => ({ ...p, _h: norm(p.text || '') })) }));
   state.stores = stores || [];
   state.promos = (promos || []).map(p => ({ ...p, _h: norm(p.name + ' ' + (p.unit || '') + ' ' + (p.category || '')) }));
   state.meta = meta || {};
   state.center = state.meta.center || { lat: 10.258472, lng: 106.383667 };
   const up = state.meta.updated_at ? new Date(state.meta.updated_at).toLocaleString('vi-VN') : 'chưa có';
+  const nc = state.catalogues.length ? ` · ${state.catalogues.length} catalogue GO!` : '';
   $('#updated').textContent = (state.meta.sample ? 'DỮ LIỆU MẪU (chưa chạy crawler) · ' : '')
-    + `Cập nhật: ${up} · ${state.promos.length} sản phẩm · bấm lên bản đồ để đổi vị trí`;
+    + `Cập nhật: ${up} · ${state.promos.length} sản phẩm${nc} · bấm lên bản đồ để đổi vị trí`;
   renderAll();
 })();
 </script>
