@@ -22,7 +22,7 @@
   },
   "osm": {
     "enabled": true,
-    "name_regex": "WinMart|VinMart|WIN ",
+    "name_regex": "WinMart|VinMart",
     "endpoints": [
       "https://overpass-api.de/api/interpreter",
       "https://overpass.private.coffee/api/interpreter",

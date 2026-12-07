@@ -71,17 +71,6 @@
   "source": "bachhoaxanh.com"
  },
  {
-  "chain": "winmart",
-  "id": "osm-node-7140633283",
-  "name": "Cafe Win Win",
-  "address": "28 Nguyễn Trung Trực",
-  "lat": 10.237353,
-  "lng": 106.3794441,
-  "km": 2.39,
-  "online": false,
-  "source": "OpenStreetMap"
- },
- {
   "chain": "bhx",
   "id": "7842",
   "name": "Bách Hóa Xanh",
