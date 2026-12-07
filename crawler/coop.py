@@ -45,10 +45,13 @@ def _post(s, body: dict) -> dict:
     for attempt in range(3):
         try:
             r = s.post(API, json=body, timeout=30)
+            if 400 <= r.status_code < 500:  # lỗi do yêu cầu => không thử lại
+                r.raise_for_status()
             r.raise_for_status()
             return r.json()
-        except Exception:
-            if attempt == 2:
+        except Exception as e:
+            resp = getattr(e, "response", None)
+            if attempt == 2 or (resp is not None and 400 <= resp.status_code < 500):
                 raise
             time.sleep(2 * (attempt + 1))
 
@@ -59,14 +62,20 @@ def fetch_promotions(cfg: dict) -> list[dict]:
     slugs = _promo_slugs(s) + BASE_SLUGS
     print(f"  [coop] {len(slugs)} danh mục")
     seen: dict[str, dict] = {}
+    ok_slugs = 0
     for slug in slugs:
         for page in range(1, 60):
-            j = _post(s, {
-                "terminalId": c["terminal_id"], "page": page, "pageSize": 100,
-                "slug": f"/c/{slug}", "filter": {}, "returnFilterable": [],
-                "sorting": {"sort": "SORT_BY_UNSPECIFIED", "order": "ORDER_BY_UNSPECIFIED"},
-                "isNeedFeaturedProducts": False,
-            })
+            try:
+                j = _post(s, {
+                    "terminalId": c["terminal_id"], "page": page, "pageSize": 100,
+                    "slug": f"/c/{slug}", "filter": {}, "returnFilterable": [],
+                    "sorting": {"sort": "SORT_BY_UNSPECIFIED", "order": "ORDER_BY_UNSPECIFIED"},
+                    "isNeedFeaturedProducts": False,
+                })
+            except Exception as e:  # slug không phải danh mục (trang landing...) => bỏ qua
+                print(f"  [coop] bỏ qua {slug} trang {page}: {e}")
+                break
+            ok_slugs += page == 1
             data = j.get("data") or {}
             items = data.get("products") or []
             for it in items:
@@ -96,4 +105,6 @@ def fetch_promotions(cfg: dict) -> list[dict]:
             total = data.get("total") or 0
             if not items or page * 100 >= total:
                 break
+    if not ok_slugs:
+        raise RuntimeError("Không đọc được danh mục nào của Co.op Online")
     return list(seen.values())

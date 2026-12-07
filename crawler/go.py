@@ -46,7 +46,7 @@ def _pdf_text(url: str, max_mb: int = 40) -> list[str]:
     """Trích chữ từng trang PDF (nếu có). Lỗi thì trả về [] để không ảnh hưởng phần khác."""
     try:
         from pypdf import PdfReader
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=120, stream=True)
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=(15, 120), stream=True)
         r.raise_for_status()
         buf = io.BytesIO()
         for chunk in r.iter_content(1 << 20):
